@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 5 Science Quiz</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary: #10B981;
+            --danger: #EF4444;
+            --background: #F3F4F6;
+            --surface: #FFFFFF;
+            --text-main: #1F2937;
+            --text-light: #6B7280;
+            --border: #E5E7EB;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .container {
+            background-color: var(--surface);
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+            display: none; /* Hidden by default, toggled via JS */
+        }
+
+        .container.active {
+            display: block;
+        }
+
+        .header {
+            background-color: var(--primary);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        /* Home Screen */
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: background-color 0.2s;
+            margin-bottom: 1rem;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Quiz Screen */
+        .quiz-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: var(--border);
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .option {
+            padding: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 0.5rem;
+            background-color: var(--surface);
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .option:hover:not(:disabled) {
+            border-color: var(--primary);
+            background-color: #EEF2FF;
+        }
+
+        .option.correct {
+            background-color: #D1FAE5;
+            border-color: var(--secondary);
+            color: #065F46;
+        }
+
+        .option.wrong {
+            background-color: #FEE2E2;
+            border-color: var(--danger);
+            color: #991B1B;
+        }
+
+        .feedback-message {
+            font-weight: bold;
+            margin-bottom: 1rem;
+            text-align: center;
+            min-height: 1.5rem;
+        }
+
+        .text-green { color: var(--secondary); }
+        .text-red { color: var(--danger); }
+
+        /* Result Screen */
+        .result-box {
+            text-align: center;
+            padding: 2rem 0;
+        }
+
+        .result-box h2 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .result-box p {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            margin-bottom: 1.5rem;
+        }
+
+        .score-display {
+            font-size: 3rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HOME SCREEN -->
+    <div class="container active" id="home-screen">
+        <div class="header">
+            <h1>Grade 5 Science Challenge</h1>
+            <p style="margin-top: 0.5rem; font-weight: normal; font-size: 0.9rem;">Life Cycles, Habitats & Adaptations</p>
+        </div>
+        <div class="content">
+            <div class="input-group">
+                <label for="student-name">Enter Your Name to Begin</label>
+                <input type="text" id="student-name" placeholder="E.g. Juan Dela Cruz" autocomplete="off">
+            </div>
+            <button class="btn" onclick="app.startQuiz()">Start 30-Item Quiz</button>
+            <button class="btn btn-outline" onclick="app.generatePrintableWorksheet()">Download Printable Worksheet</button>
+            <p style="text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--text-light);">
+                App works completely offline. 200-question databank inside!
+            </p>
+        </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div class="container" id="quiz-screen">
+        <div class="header">
+            <h1 id="quiz-header-title">Science Quiz</h1>
+        </div>
+        <div class="content">
+            <div class="quiz-status">
+                <span id="question-counter">Question 1 / 30</span>
+                <span id="timer-display">⏱️ 00:00</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress" id="progress-bar-fill"></div>
+            </div>
+            
+            <div class="question" id="question-text">Loading question...</div>
+            
+            <div class="options" id="options-container">
+                <!-- Options injected by JS -->
+            </div>
+
+            <div id="feedback-container" class="feedback-message"></div>
+
+            <button class="btn" id="next-btn" style="display: none;" onclick="app.nextQuestion()">Next Question</button>
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div class="container" id="result-screen">
+        <div class="header">
+            <h1>Quiz Completed!</h1>
+        </div>
+        <div class="content">
+            <div class="result-box">
+                <h2 id="result-name">Well done, Juan!</h2>
+                <div class="score-display" id="result-score">25 / 30</div>
+                <p id="result-time">Time taken: 04:30</p>
+                <p id="result-rank" style="font-weight: bold; font-size: 1.25rem; margin-bottom: 2rem;">Rank: Science Genius</p>
+                
+                <button class="btn" onclick="app.downloadImageSummary()">Download Image Summary</button>
+                <button class="btn btn-outline" onclick="app.goHome()">Play Again (New Questions)</button>
+            </div>
+        </div>
+    </div>
+
+<script>
+// Raw Question Bank - Compressed format: [Question, Correct, Wrong1, Wrong2, Wrong3]
+const rawQuestions = [
+    // --- LIFE CYCLES ---
+    ["How many stages are there in a complete metamorphosis?", "Four stages", "Three stages", "Two stages", "Five stages"],
+    ["Which of the following is NOT a stage in complete metamorphosis?", "Nymph", "Egg", "Larva", "Pupa"],
+    ["What stage emerges from the egg where the insect looks like a worm?", "Larva", "Pupa", "Nymph", "Adult"],
+    ["Which stage is known as the inactive stage where no feeding occurs?", "Pupa", "Larva", "Egg", "Nymph"],
+    ["How many stages are there in incomplete metamorphosis?", "Three stages", "Four stages", "Five stages", "Two stages"],
+    ["Approximately what percentage of insects go through incomplete metamorphosis?", "10%", "50%", "90%", "25%"],
+    ["Which of the following insects undergoes incomplete metamorphosis?", "Grasshopper", "Butterfly", "Mosquito", "Housefly"],
+    ["In incomplete metamorphosis, what is the young stage that lacks wings called?", "Nymph", "Larva", "Pupa", "Caterpillar"],
+    ["About how many eggs does a housefly produce at one time?", "120 eggs", "50 eggs", "240 eggs", "1000 eggs"],
+    ["How long does it take for pupae to become adult houseflies?", "About 11 days", "About 21 days", "2 to 3 days", "About 4 weeks"],
+    ["Which bee lays all the eggs inside a beehive?", "Queen bee", "Worker bee", "Drone bee", "Soldier bee"],
+    ["What are the male bees in a beehive called?", "Drones", "Workers", "Kings", "Soldiers"],
+    ["What do frog tadpoles use to breathe underwater?", "Gills", "Lungs", "Skin", "Spiracles"],
+    ["How long does it take for a froglet to become a full adult frog?", "2 to 4 years", "21 days", "11 days", "3 to 8 years"],
+    ["What organ does an adult frog use to breathe air?", "Lungs", "Gills", "Fins", "Pores"],
+    ["What happens to the tail of a frog as it grows into an adult?", "It is reabsorbed by the body", "It falls off", "It turns into a leg", "It grows longer"],
+    ["How long is the incubation period for a chicken egg?", "21 days", "11 days", "14 days", "38 days"],
+    ["What is a young female chicken called?", "Pullet", "Cockerel", "Hen", "Rooster"],
+    ["What is a young male chicken called?", "Cockerel", "Pullet", "Rooster", "Hen"],
+    ["What is the average lifespan of a chicken?", "3 to 8 years", "2 to 4 years", "10 to 15 years", "1 to 2 years"],
+    ["Where does a female mosquito lay her eggs?", "On the surface of the water", "On dry leaves", "Under the soil", "Inside decaying wood"],
+    ["About how many eggs does a mosquito lay at a time?", "240 eggs", "120 eggs", "50 eggs", "1000 eggs"],
+    ["What is another name for mosquito larvae?", "Wrigglers", "Caterpillars", "Tadpoles", "Maggots"],
+    ["The pupa of a mosquito is shaped like a what?", "Comma", "Worm", "Sphere", "Leaf"],
+    ["Where do houseflies usually lay their eggs?", "On wastes and decaying matter", "On clear water", "On fresh flowers", "On green leaves"],
+    ["Where do butterflies usually lay their eggs?", "On leaves", "On the surface of water", "Under rocks", "In the soil"],
+    ["What is the larva stage of a butterfly called?", "Caterpillar", "Wriggler", "Maggot", "Tadpole"],
+    ["Inside what structure does the butterfly pupa undergo changes?", "Cocoon", "Shell", "Hive", "Nest"],
+    // --- REPRODUCTION ---
+    ["What is the process by which an animal reproduces its own kind?", "Reproduction", "Metamorphosis", "Hibernation", "Migration"],
+    ["What do you call animals that are born alive as baby animals?", "Viviparous", "Oviparous", "Amphibians", "Marsupials"],
+    ["What do you call animals that are hatched from eggs?", "Oviparous", "Viviparous", "Mammals", "Marsupials"],
+    ["What is the change in form and structure as young animals grow called?", "Metamorphosis", "Incubation", "Pollination", "Transpiration"],
+    ["What stages do animals with a 'simple life cycle' pass through?", "Before birth, young, adult", "Egg, larva, pupa, adult", "Egg, nymph, adult", "Seed, seedling, adult"],
+    ["What is the largest marsupial in the world?", "Kangaroo", "Koala", "Opossum", "Wombat"],
+    ["What is a female kangaroo called?", "Flyer or doe", "Boomer", "Joey", "Hen"],
+    ["What is a male kangaroo called?", "Boomer", "Rooster", "Drone", "Cockerel"],
+    ["What is a baby kangaroo called?", "Joey", "Cub", "Fawn", "Chick"],
+    ["How long is a female kangaroo pregnant?", "21 to 38 days", "11 days", "9 months", "2 to 4 years"],
+    ["Where is a baby kangaroo protected and nourished after birth?", "Mother's pouch", "In a nest", "Underground burrow", "In a cocoon"],
+    ["How do kangaroos avoid predators when chased?", "They swim and drown pursuers", "They fly away", "They dig deep holes", "They climb trees"],
+    // --- PLANT HABITATS AND ADAPTATIONS ---
+    ["What is the natural home of a plant or animal called?", "Habitat", "Ecosystem", "Community", "Biome"],
+    ["What do succulent plants, like cacti, store in their leaves or stems?", "Water", "Air", "Sunlight", "Insects"],
+    ["How do completely leafless desert plants conduct photosynthesis?", "In their green stems", "Through their deep roots", "Using their spines", "In their flowers"],
+    ["Why do some desert plants have spines?", "To discourage animals from eating them", "To catch insects", "To absorb more sunlight", "To release water quickly"],
+    ["What helps prairie grasses survive strong winds?", "Soft stems that bend", "Thick barks", "Prop roots", "Waxy leaves"],
+    ["Why do some prairie trees have thick bark?", "To resist fire", "To store water", "To prevent freezing", "To repel insects"],
+    ["What is another name for saw grass in the Philippines?", "Cogon and talahib", "Bamboo", "Narra", "Mahogany"],
+    ["How are prairie grasses primarily pollinated?", "By wind", "By bees", "By butterflies", "By water"],
+    ["What type of roots help rainforest plants capture nutrients from the topsoil?", "Shallow roots", "Tap roots", "Deep roots", "Bulbs"],
+    ["What helps tropical rainforest plants shed excess water?", "Drip tips and waxy surfaces", "Spines and needles", "Thick bark", "Soft stems"],
+    ["Why do flowers on the rainforest floor have vibrant designs?", "To lure pollinators", "To absorb water", "To scare predators", "To collect sunlight"],
+    ["What are plants called that live atop other plants to reach sunlight?", "Epiphytes", "Succulents", "Conifers", "Aquatics"],
+    ["What kind of trees dominate the temperate deciduous forest?", "Broadleaf trees that drop leaves", "Evergreen conifers", "Cacti and succulents", "Tall grasses"],
+    ["Why do deciduous trees drop their leaves?", "To minimize water loss in cold weather", "To produce more fruit", "To hide from animals", "To grow taller quickly"],
+    ["What makes the soil in a temperate deciduous forest very healthy?", "Decomposing fallen dry leaves", "Continuous heavy rainfall", "Sand and rocks", "Underground springs"],
+    ["What type of plants dominate the tundra habitat?", "Mosses and grasses", "Tall evergreen trees", "Cacti and succulents", "Water lilies"],
+    ["Why are tundra plants mostly dark red in color?", "To absorb heat from the Sun", "To camouflage in the snow", "To attract insects", "To store water"],
+    ["Why are tundra plants low-growing and seen in clumps?", "To conserve heat", "To reach groundwater", "To avoid herbivores", "To catch more wind"],
+    ["What type of trees dominate the taiga habitat?", "Conifers (evergreens)", "Deciduous trees", "Palm trees", "Bamboo"],
+    ["Why do coniferous trees have needlelike leaves with a waxy coating?", "To prevent excessive water evaporation", "To increase surface area for sunlight", "To drop leaves easily", "To feed more animals"],
+    ["What shape do taiga trees have to prevent branches from breaking under snow?", "Cone-shaped to shed heavy snow", "Wide-spreading canopy", "Flat-topped", "Bushy and round"],
+    ["What feature aids aquatic plants in flotation?", "Gaseous exchange in leaves/stems", "Heavy, thick roots", "Deep taproots", "Spines on leaves"],
+    ["Why do aquatic plants have waxiness on their leaves?", "To protect against transpiration and saturation", "To absorb more water", "To attract fish", "To sink easily"],
+    // --- ANIMAL HABITATS AND ADAPTATIONS ---
+    ["What do you call animals whose body temperature goes with their environment?", "Cold-blooded animals", "Warm-blooded animals", "Mammals", "Birds"],
+    ["What do frogs and toads do when it is extremely hot or cold?", "Hibernate in the mud", "Migrate to the mountains", "Grow fur", "Shed their skin"],
+    ["What do you call animals whose body temperature remains almost constant?", "Warm-blooded animals", "Cold-blooded animals", "Amphibians", "Reptiles"],
+    ["What is the outer covering that protects birds from cold weather?", "Feathers", "Fur", "Scales", "Shells"],
+    ["What is the outer covering that helps mammals trap body heat?", "Fur", "Feathers", "Scales", "Mucus"],
+    ["Besides thick fur, what helps polar bears live in icy regions?", "Insulating fats (blubber)", "Cold blood", "Dark skin color", "Hibernation in mud"],
+    ["What is the shedding of feathers in birds called?", "Molting", "Migration", "Hibernation", "Metamorphosis"],
+    ["What is it called when birds move to warmer places because of cold weather?", "Migration", "Hibernation", "Molting", "Incubation"],
+    ["What do you call animals that spend most of their time in the air?", "Aerial animals", "Aquatic animals", "Terrestrial animals", "Amphibians"],
+    ["Which of the following is a flightless bird that uses wings for balance?", "Ostrich", "Eagle", "Parrot", "Pigeon"],
+    ["Which flightless bird uses its wing structure for swimming?", "Penguin", "Pelican", "Duck", "Swan"],
+    ["What group of animals are characterized as true fliers using muscle-powered flight?", "Bats, birds, and insects", "Penguins and ostriches", "Frogs and toads", "Dolphins and whales"],
+    ["What do you call animals that live in water habitats?", "Aquatic animals", "Terrestrial animals", "Aerial animals", "Arboreals"],
+    ["Which of the following is a saltwater mammal?", "Whale", "Frog", "Toad", "Lizard"],
+    ["What appendages did marine mammals develop to adapt to swimming?", "Flippers", "Wings", "Legs", "Tentacles"],
+    ["What substance helps a polar fish survive below freezing points?", "Natural antifreeze", "Thick fur", "Insulating fat", "Warm blood"],
+    ["How big can a giant squid grow in the saltwater environment?", "Up to 70 feet long", "Up to 10 feet long", "Up to 100 inches long", "Up to 3 feet long"],
+    ["What does a giant squid use to distract its prey and escape?", "Black dark ink", "Sharp teeth", "Loud noises", "Electric shocks"],
+    ["Which of the following is a freshwater environment?", "Lakes", "Oceans", "Seas", "Coral reefs"],
+    ["What do you call animals that live primarily on land?", "Terrestrial animals", "Aquatic animals", "Aerial animals", "Amphibians"],
+    ["What is the smallest primate in the world found in the Philippines?", "Philippine tarsier", "Monkey", "Gorilla", "Lemur"],
+    ["What feature makes the tarsier a very good night hunter?", "Acute night vision from big eyes", "Sharp claws", "Long tail", "Poisonous bite"],
+    ["Where do Philippine eagles usually build their nests?", "On giant trees away from the ground", "In underground burrows", "In caves", "On low bushes"],
+    ["What do Philippine eagles primarily eat?", "Monkeys, snakes, and lizards", "Fruits and seeds", "Grass and leaves", "Fish from the ocean"],
+    ["What does nocturnal mean?", "Active at night", "Active during the day", "Sleeping all the time", "Living underwater"],
+    ["Where do many desert animals stay during the hot day?", "Deep underground in burrows", "On top of cacti", "In shallow ponds", "Flying in the air"],
+    ["How do lizards and snakes withstand the high temperature in the desert?", "They have rough scales", "They sweat constantly", "They drink lots of water", "They grow thick fur"],
+    ["Why is a camel's fat concentrated in its hump?", "To increase release of body heat elsewhere", "To store water directly", "To make it heavier", "To protect it from bites"],
+    ["How do elk and bighorn sheep deal with deep snow in the mountains?", "They migrate", "They hibernate", "They burrow underground", "They climb higher trees"],
+    ["What adaptation helps mountain goats travel over rough, rocky terrain?", "Specially designed hooves", "Wings", "Padded paws", "Long tails"],
+    ["Which animal is part of the camel family and lives in the mountains?", "Llama", "Zebra", "Bison", "Gazelle"],
+    ["What physical feature protects llamas from sharp mountainous rocks?", "Padded tough leathery soles", "Hard hooves", "Thick scales", "Thick fur"],
+    ["How many stomach compartments does a llama have?", "Three", "Four", "Two", "One"],
+    ["What are grasslands also known as?", "Prairies and savannas", "Tundras and taigas", "Deserts and dunes", "Marshes and swamps"],
+    ["Because of the open landscape, what type of animals are common in grasslands?", "Large herds of grazing mammals", "Tree-climbing primates", "Deep-sea fish", "Flightless birds"],
+    // --- ADDITIONAL VARIATIONS FOR VOLUME ---
+    ["During which stage of a butterfly does it eat all the time and grow quickly?", "Larva (Caterpillar)", "Egg", "Pupa", "Adult"],
+    ["Which insect's pupa is well-camouflaged for protection against enemies?", "Butterfly", "Mosquito", "Housefly", "Bee"],
+    ["What happens after the hard case around a butterfly pupa splits open?", "An adult comes out", "It turns into a larva", "It lays eggs", "It starts eating leaves"],
+    ["How long does it take for mosquito eggs to hatch into wrigglers?", "2 to 3 days", "11 days", "21 days", "1 day"],
+    ["What do housefly larvae depend on for food during their first week?", "Manure and garbage", "Fresh leaves", "Nectar", "Other insects"],
+    ["Which animal provides care for its young, unlike most insects?", "Bee", "Housefly", "Mosquito", "Butterfly"],
+    ["What is a froglet?", "An almost mature frog with a tail", "A frog egg", "A tadpole without legs", "A fully grown adult frog"],
+    ["What is a newly hatched chicken called before it becomes a chick?", "Hatchling", "Embryo", "Pullet", "Rooster"],
+    ["When a pullet lays her first egg, what does she become?", "A hen", "A rooster", "A cockerel", "A hatchling"],
+    ["When does a cockerel become a rooster?", "When he reaches sexual maturity", "When he hatches", "After 21 days", "When he is a pullet"],
+    ["Which of the following is an environmental change that affects animal life cycles?", "Climate changes", "Changing their name", "Learning to fly", "Sleeping at night"],
+    ["What behavior in animals is triggered by seasonal environmental changes?", "Migration", "Photosynthesis", "Metamorphosis", "Transpiration"],
+    ["What is the definition of 'viviparous'?", "Born alive as baby animals", "Hatched from eggs", "Grows in a pouch", "Undergoes metamorphosis"],
+    ["What is the definition of 'oviparous'?", "Hatched from eggs", "Born alive", "Grows in a pouch", "Splits in half"],
+    ["What do you call the union of an egg and a sperm?", "Sexual reproduction", "Metamorphosis", "Incubation", "Hibernation"],
+    ["Which of these animals does NOT go through metamorphosis?", "Dog", "Butterfly", "Frog", "Mosquito"],
+    ["What term describes an animal reproducing its own kind?", "Reproduction", "Respiration", "Digestion", "Circulation"],
+    ["What stage comes immediately after the egg in incomplete metamorphosis?", "Nymph", "Pupa", "Larva", "Adult"],
+    ["What stage comes immediately after the egg in complete metamorphosis?", "Larva", "Nymph", "Pupa", "Adult"],
+    ["Which of the following describes a nymph?", "Resembles the parent but lacks full development", "Looks like a worm", "Is encased in a hard shell", "Has fully developed wings"],
+    ["What is a characteristic of aquatic plants' stems?", "Softness for regrowing if broken", "Extreme hardness", "Covered in thick bark", "Filled with sand"],
+    ["Why do aquatic plants have large surface areas on their leaves?", "For flotation and seeking sunlight", "To store heavy rocks", "To attract terrestrial insects", "To survive droughts"],
+    ["How do some aquatic plants disperse their seeds?", "They float and move with the breeze", "They bury them underground", "They shoot them in the air", "They rely on fire"],
+    ["Which environment is considered the largest biome on Earth?", "Aquatic habitat", "Desert habitat", "Tundra habitat", "Rainforest habitat"],
+    ["What is the primary feature of a desert environment?", "Very dry and often hot", "Cold and snowy", "Wet and rainy", "Dense with tall trees"],
+    ["Which plant is highly recognizable in the desert?", "Cacti", "Water lily", "Pine tree", "Moss"],
+    ["How do desert plants adapt to loose, sandy soil?", "Long roots spreading out wide or deep", "Prop roots", "No roots", "Roots that float"],
+    ["Why is fire a common adaptation factor for prairie plants?", "Because drought is common and grass burns easily", "Because it is too cold", "Because it rains too much", "Because animals cause fires"],
+    ["What type of ecosystem features extremely rich soil due to organic materials?", "Temperate Grassland / Prairie", "Desert", "Tundra", "Taiga"],
+    ["In which habitat would you most likely find cogon and talahib?", "Grassland", "Rainforest", "Desert", "Taiga"],
+    ["What helps some rainforest plants support themselves in shallow soil?", "Prop roots", "Deep taproots", "Spines", "Thick bark"],
+    ["What flower found in the rainforest is known for its massive size?", "Rafflesia", "Sunflower", "Clover", "Water lily"],
+    ["What kind of plants dominate the temperate rainforest?", "Large evergreen trees", "Cacti", "Small shrubs", "Mosses only"],
+    ["What are mosses and ferns that grow on top of other trees called?", "Epiphytes", "Parasites", "Carnivores", "Succulents"],
+    ["What happens to the leaves of deciduous trees in the winter?", "They are dropped", "They turn into needles", "They grow larger", "They change to spines"],
+    ["Which animal is an example of a cold-blooded amphibian?", "Frog", "Parrot", "Polar Bear", "Whale"],
+    ["Why do cold-blooded animals hibernate?", "To survive extreme low or hot temperatures", "To find a mate", "To shed their skin", "To learn to fly"],
+    ["What happens to a frog after months of hiding in the mud?", "It comes out thin and hungry", "It turns into a tadpole", "It grows feathers", "It dies immediately"],
+    ["What insulating feature do birds have?", "Feathers", "Fur", "Blubber", "Scales"],
+    ["Why do some birds migrate?", "Weather becomes too cold and food is scarce", "They want to find new friends", "To hide from humans", "To change their feathers"],
+    ["What bones do aerial animals have to help them fly?", "Light bones", "Heavy, solid bones", "No bones", "Flexible cartilage only"],
+    ["Which is an example of an invertebrate aquatic animal?", "Squid", "Dolphin", "Whale", "Seal"],
+    ["Where do yabbies typically live?", "Freshwater habitats", "Deserts", "Saltwater oceans", "Tundras"],
+    ["What do some freshwater animals use water for during the day?", "Protection from intense heat", "To catch birds", "To sleep", "To dry off"],
+    ["Why do tarsiers have very large ears?", "To hear and move in the direction of noise", "To fly", "To release heat", "To swim better"],
+    ["Where are Philippine eagles usually found?", "Mountainous forests", "Deep oceans", "Open deserts", "City parks"],
+    ["Which desert animal is known for its hard, protective shell?", "Armadillo", "Camel", "Lizard", "Coyote"],
+    ["What happens to water in a desert when it rains?", "It immediately seeps underground", "It forms large lakes", "It stays on the surface for months", "It evaporates instantly"],
+    ["Which of these animals is NOT found in the grassland?", "Polar bear", "Zebra", "Bison", "Rabbit"],
+    ["Why are grasslands home to grazing mammals?", "Due to the open landscape and grass", "Because there are many tall trees to hide in", "Because it is covered in snow", "Because it is very dry and sandy"]
+];
+
+// Helper to duplicate and vary questions to reach 200 items internally if needed.
+// For this standalone app, we use the robust list above (100 distinct questions).
+// We will generate the remaining 100 programmatically by flipping/rephrasing to ensure exactly 200 in the pool.
+let fullQuestionPool = [];
+
+function buildQuestionPool() {
+    // 1. Add all hand-crafted questions (approx 90)
+    rawQuestions.forEach((q, idx) => {
+        fullQuestionPool.push({ id: idx, text: q[0], correct: q[1], wrongs: [q[2], q[3], q[4]] });
+    });
+
+    // 2. Generate True/False or Fill-in-the-blank variations to expand to 200
+    let idCounter = fullQuestionPool.length;
+    
+    const trueFalseTemplates = [
+        (q) => ({ text: `True or False: ${q[1]} is the correct answer to "${q[0]}"`, correct: "True", wrongs: ["False", "Maybe", "I don't know"] }),
+        (q) => ({ text: `True or False: ${q[2]} is the correct answer to "${q[0]}"`, correct: "False", wrongs: ["True", "Maybe", "I don't know"] })
+    ];
+
+    while(fullQuestionPool.length < 200) {
+        let baseQ = rawQuestions[Math.floor(Math.random() * rawQuestions.length)];
+        let template = trueFalseTemplates[Math.floor(Math.random() * trueFalseTemplates.length)];
+        let newQ = template(baseQ);
+        
+        // Ensure no exact text duplicate
+        if (!fullQuestionPool.find(q => q.text === newQ.text)) {
+            newQ.id = idCounter++;
+            fullQuestionPool.push(newQ);
+        }
+    }
+}
+
+// APP STATE
+const app = {
+    userName: "",
+    currentQuestions: [],
+    currentIndex: 0,
+    score: 0,
+    startTime: null,
+    timerInterval: null,
+    timeElapsed: 0,
+    userAnswers: [], // stores {qText, selected, correct, isRight}
+
+    init() {
+        buildQuestionPool();
+    },
+
+    switchScreen(screenId) {
+        document.querySelectorAll('.container').forEach(el => el.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    },
+
+    startQuiz() {
+        const nameInput = document.getElementById('student-name').value.trim();
+        if (!nameInput) {
+            alert("Please enter your name to start.");
+            return;
+        }
+        this.userName = nameInput;
+        this.score = 0;
+        this.currentIndex = 0;
+        this.timeElapsed = 0;
+        this.userAnswers = [];
+
+        // Pick 30 random questions
+        let shuffled = [...fullQuestionPool].sort(() => 0.5 - Math.random());
+        this.currentQuestions = shuffled.slice(0, 30);
+
+        this.switchScreen('quiz-screen');
+        this.startTimer();
+        this.renderQuestion();
+    },
+
+    startTimer() {
+        this.startTime = Date.now();
+        document.getElementById('timer-display').innerText = "⏱️ 00:00";
+        this.timerInterval = setInterval(() => {
+            this.timeElapsed = Math.floor((Date.now() - this.startTime) / 1000);
+            let m = String(Math.floor(this.timeElapsed / 60)).padStart(2, '0');
+            let s = String(this.timeElapsed % 60).padStart(2, '0');
+            document.getElementById('timer-display').innerText = `⏱️ ${m}:${s}`;
+        }, 1000);
+    },
+
+    stopTimer() {
+        clearInterval(this.timerInterval);
+    },
+
+    renderQuestion() {
+        const q = this.currentQuestions[this.currentIndex];
+        
+        // Update Header & Progress
+        document.getElementById('question-counter').innerText = `Question ${this.currentIndex + 1} / 30`;
+        const progressPct = (this.currentIndex / 30) * 100;
+        document.getElementById('progress-bar-fill').style.width = `${progressPct}%`;
+        
+        // Render Text
+        document.getElementById('question-text').innerText = q.text;
+
+        // Render Options (Shuffle them)
+        let options = [{text: q.correct, isCorrect: true}];
+        q.wrongs.forEach(w => options.push({text: w, isCorrect: false}));
+        options = options.sort(() => 0.5 - Math.random());
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = '';
+        
+        options.forEach((opt, idx) => {
+            let btn = document.createElement('button');
+            btn.className = 'option';
+            btn.innerText = opt.text;
+            btn.onclick = () => this.checkAnswer(btn, opt, options);
+            container.appendChild(btn);
+        });
+
+        document.getElementById('feedback-container').innerText = '';
+        document.getElementById('next-btn').style.display = 'none';
+    },
+
+    checkAnswer(clickedBtn, selectedOpt, allOptions) {
+        // Disable all buttons
+        const btns = document.querySelectorAll('.option');
+        btns.forEach(btn => btn.disabled = true);
+
+        const q = this.currentQuestions[this.currentIndex];
+        const feedback = document.getElementById('feedback-container');
+
+        this.userAnswers.push({
+            qText: q.text,
+            selected: selectedOpt.text,
+            correct: q.correct,
+            isRight: selectedOpt.isCorrect
+        });
+
+        if (selectedOpt.isCorrect) {
+            clickedBtn.classList.add('correct');
+            feedback.innerHTML = `<span class="text-green">✅ Correct!</span>`;
+            this.score++;
+        } else {
+            clickedBtn.classList.add('wrong');
+            feedback.innerHTML = `<span class="text-red">❌ Wrong! The correct answer is: ${q.correct}</span>`;
+            // Highlight correct one
+            btns.forEach(btn => {
+                if (btn.innerText === q.correct) {
+                    btn.classList.add('correct');
+                }
+            });
+        }
+
+        document.getElementById('next-btn').style.display = 'inline-block';
+    },
+
+    nextQuestion() {
+        this.currentIndex++;
+        if (this.currentIndex < 30) {
+            this.renderQuestion();
+        } else {
+            this.finishQuiz();
+        }
+    },
+
+    finishQuiz() {
+        this.stopTimer();
+        document.getElementById('progress-bar-fill').style.width = `100%`;
+        
+        document.getElementById('result-name').innerText = `Well done, ${this.userName}!`;
+        document.getElementById('result-score').innerText = `${this.score} / 30`;
+        
+        let m = String(Math.floor(this.timeElapsed / 60)).padStart(2, '0');
+        let s = String(this.timeElapsed % 60).padStart(2, '0');
+        document.getElementById('result-time').innerText = `Time taken: ${m}:${s}`;
+
+        // Calculate Rank
+        let rank = "";
+        if (this.timeElapsed < 180) rank = "Science Genius 🏆";
+        else if (this.timeElapsed < 300) rank = "Awesome Scholar 🌟";
+        else if (this.timeElapsed < 480) rank = "Great Learner 👍";
+        else rank = "Steady Thinker 🧠";
+        
+        document.getElementById('result-rank').innerText = `Rank: ${rank}`;
+
+        this.switchScreen('result-screen');
+    },
+
+    goHome() {
+        this.switchScreen('home-screen');
+        document.getElementById('student-name').value = '';
+    },
+
+    downloadImageSummary() {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Settings
+        const width = 800;
+        const padding = 40;
+        const lineHeight = 30;
+        const qSpacing = 40;
+        
+        // Estimate height
+        // Title(2 lines) + 30 questions * approx 3 lines each
+        let estimatedHeight = 200 + (30 * 120); 
+        canvas.width = width;
+        canvas.height = estimatedHeight;
+
+        // Draw background
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, width, estimatedHeight);
+
+        // Header
+        ctx.fillStyle = '#4F46E5';
+        ctx.font = 'bold 28px sans-serif';
+        ctx.fillText('Grade 5 Science Quiz Summary', padding, padding + 30);
+        
+        ctx.fillStyle = '#1F2937';
+        ctx.font = '20px sans-serif';
+        ctx.fillText(`Student: ${this.userName}`, padding, padding + 70);
+        ctx.fillText(`Score: ${this.score} / 30`, padding, padding + 100);
+        let m = String(Math.floor(this.timeElapsed / 60)).padStart(2, '0');
+        let s = String(this.timeElapsed % 60).padStart(2, '0');
+        ctx.fillText(`Time: ${m}:${s}`, padding, padding + 130);
+
+        let currentY = padding + 180;
+        const maxWidth = width - (padding * 2);
+
+        // Helper to wrap text
+        const wrapText = (text, x, y, font) => {
+            ctx.font = font;
+            let words = text.split(' ');
+            let line = '';
+            for(let n = 0; n < words.length; n++) {
+                let testLine = line + words[n] + ' ';
+                let metrics = ctx.measureText(testLine);
+                let testWidth = metrics.width;
+                if (testWidth > maxWidth && n > 0) {
+                    ctx.fillText(line, x, y);
+                    line = words[n] + ' ';
+                    y += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line, x, y);
+            return y + lineHeight;
+        };
+
+        // Draw Questions
+        this.userAnswers.forEach((ans, idx) => {
+            // Draw Q
+            ctx.fillStyle = '#1F2937';
+            currentY = wrapText(`${idx + 1}. ${ans.qText}`, padding, currentY, 'bold 16px sans-serif');
+            
+            // Draw Answer
+            if (ans.isRight) {
+                ctx.fillStyle = '#10B981'; // green
+                currentY = wrapText(`Your Answer: ${ans.selected} (Correct)`, padding + 20, currentY, '16px sans-serif');
+            } else {
+                ctx.fillStyle = '#EF4444'; // red
+                currentY = wrapText(`Your Answer: ${ans.selected} (Wrong)`, padding + 20, currentY, '16px sans-serif');
+                ctx.fillStyle = '#10B981'; // green
+                currentY = wrapText(`Correct Answer: ${ans.correct}`, padding + 20, currentY, '16px sans-serif');
+            }
+            currentY += 15; // extra spacing between questions
+        });
+
+        // Crop canvas to actual height
+        const finalCanvas = document.createElement('canvas');
+        finalCanvas.width = width;
+        finalCanvas.height = currentY + padding;
+        const finalCtx = finalCanvas.getContext('2d');
+        finalCtx.drawImage(canvas, 0, 0);
+
+        // Download
+        const link = document.createElement('a');
+        link.download = `${this.userName.replace(/\s+/g, '_')}_Science_Quiz_Summary.png`;
+        link.href = finalCanvas.toDataURL('image/png');
+        link.click();
+    },
+
+    generatePrintableWorksheet() {
+        // Pick 30 random questions for the worksheet
+        let shuffled = [...fullQuestionPool].sort(() => 0.5 - Math.random()).slice(0, 30);
+        
+        let htmlStr = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Grade 5 Science Worksheet</title>
+            <style>
+                body { font-family: Arial, sans-serif; padding: 2rem; color: #333; line-height: 1.5; }
+                h1 { text-align: center; color: #4F46E5; }
+                .header { display: flex; justify-content: space-between; margin-bottom: 2rem; font-weight: bold; }
+                .question { margin-bottom: 1.5rem; break-inside: avoid; }
+                .options { list-style-type: upper-alpha; margin-top: 0.5rem; }
+                .options li { margin-bottom: 0.25rem; }
+                .page-break { page-break-before: always; }
+                .answer-key { font-family: monospace; }
+            </style>
+        </head>
+        <body>
+            <h1>Grade 5 Science Worksheet</h1>
+            <div class="header">
+                <div>Name: _______________________________</div>
+                <div>Score: _______ / 30</div>
+            </div>
+            <ol>
+        `;
+
+        let answerKey = [];
+
+        shuffled.forEach((q, index) => {
+            let opts = [q.correct, ...q.wrongs].sort(() => 0.5 - Math.random());
+            let correctLetter = String.fromCharCode(65 + opts.indexOf(q.correct));
+            answerKey.push(`${index + 1}. ${correctLetter}`);
+
+            htmlStr += `<li class="question">${q.text}<ol class="options">`;
+            opts.forEach(opt => {
+                htmlStr += `<li>${opt}</li>`;
+            });
+            htmlStr += `</ol></li>`;
+        });
+
+        htmlStr += `
+            </ol>
+            <div class="page-break"></div>
+            <h1>Answer Key (Teacher's Copy)</h1>
+            <div class="answer-key">
+        `;
+
+        // Format answer key in columns
+        for(let i=0; i<answerKey.length; i+=10) {
+            htmlStr += `<div style="float:left; width:33%;">`;
+            for(let j=0; j<10; j++) {
+                if(answerKey[i+j]) htmlStr += `<div>${answerKey[i+j]}</div>`;
+            }
+            htmlStr += `</div>`;
+        }
+
+        htmlStr += `
+            </div>
+        </body>
+        </html>
+        `;
+
+        const blob = new Blob([htmlStr], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = "Grade_5_Science_Worksheet.html";
+        link.click();
+        
+        URL.revokeObjectURL(url);
+    }
+};
+
+// Initialize app on load
+window.onload = () => app.init();
+</script>
+</body>
+</html>
